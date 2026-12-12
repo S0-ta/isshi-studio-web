@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="b" data-accent="cyan-red">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISSHI STUDIO | 逸至スタジオ — Tactical HUD Scrollytelling v4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="cursor-reticle" class="cursor-reticle" aria-hidden="true"></div>
+
+  <!-- Native Scroll Track (780vh timeline driving continuous spatial deformation) -->
+  <div id="scroll-track" class="scroll-track">
+    <div id="stage-viewport" class="stage-viewport">
+      <!-- Single Unified 3D Particle & Perspective Grid Canvas -->
+      <canvas id="world-canvas" class="world-canvas" aria-hidden="true"></canvas>
+      <div class="hud-vignette" aria-hidden="true"></div>
+      <div class="hud-scanlines" aria-hidden="true"></div>
+
+      <!-- Diegetic HUD Viewfinder Chrome -->
+      <div class="hud-chrome" aria-hidden="true">
+        <span class="hud-bracket hud-bracket--tl"></span>
+        <span class="hud-bracket hud-bracket--tr"></span>
+        <span class="hud-bracket hud-bracket--bl"></span>
+        <span class="hud-bracket hud-bracket--br"></span>
+        <div id="hud-ruler-top" class="hud-ruler-top"></div>
+      </div>
+
+      <!-- Left Pitch / Telemetry Bars -->
+      <div id="hud-pitch-gauge" class="hud-pitch-gauge" aria-hidden="true">
+        <span>DEPTH</span>
+        <div id="pitch-bars" class="pitch-bars"></div>
+        <span id="pitch-pct">00%</span>
+      </div>
+
+      <!-- Top Header HUD -->
+      <header id="site-header" class="site-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <a href="#sec-01" class="brand-signature" data-jump-progress="0" aria-label="ISSHI STUDIO Top">
+            <span id="header-logo-symbol" class="brand-symbol-mini" aria-hidden="true"></span>
+            <span class="brand-wordmark-mini">ISSHI STUDIO</span>
+          </a>
+          <span class="hud-sys-tag" data-i18n="hud.sysTag">SYS // ISSHI-OS v4.0</span>
+        </div>
+
+        <div class="hud-telemetry" aria-hidden="true">
+          <span class="tele-item"><span class="tele-dot"></span><span id="tele-sector">SEC-01 // GENESIS</span></span>
+          <span class="tele-item">POS: <span id="tele-pos" class="tele-val">000.0m</span></span>
+          <span class="tele-item">VEL: <span id="tele-vel" class="tele-val">0.00</span></span>
+          <span class="tele-item"><span class="tele-dot tele-dot--alert"></span><span>VOL.65 // STANDBY</span></span>
+        </div>
+
+        <div class="header-actions">
+          <button id="header-lang-toggle" type="button" class="header-lang-btn">JP / EN</button>
+        </div>
+      </header>
+
+      <!-- Right Scene Jump Timeline -->
+      <nav id="scene-rail" class="scene-rail" aria-label="Scene Timeline"></nav>
+
+      <!-- 6 Seamless Overlay Scenes -->
+      <div class="scenes-layer">
+        <!-- SCENE 01 | GENESIS -->
+        <section id="scene-0" class="scene scene-genesis is-active" data-scene="0">
+          <div class="genesis-grid">
+            <div>
+              <div class="genesis-hud-meta">
+                <span class="hud-kicker"><span class="hud-kicker-alert">REC</span><span data-i18n="hero.eyebrow">TOKYO // SECTOR-00 — EST. 2026</span></span>
+                <span id="hero-mode-badge" class="genesis-mode-tag">DIR. B / TACTICAL HUD [CYAN + RED]</span>
+              </div>
+              <h1 class="genesis-statement" data-i18n="hero.concept">既存の概念や構造に新たな可能性を見出し、
+独自の世界観を構築する。</h1>
+              <p class="genesis-sublead" data-i18n="hero.sublead">立体造形と平面表現、ふたつの視点が交差する実験空間。
+スクロールに連動し、構造・光・粒子が途切れなく変貌する。</p>
+            </div>
+
+            <button type="button" class="genesis-dive" data-jump-progress="0.24">
+              <span data-i18n="hero.scroll">SCROLL TO DIVE INTO SPACE</span>
+              <span class="genesis-dive-bar" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SCENE 02 | TWO PERSPECTIVES -->
+        <section id="scene-1" class="scene scene-perspectives" data-scene="1">
+          <div class="persp-top-head">
+            <span class="hud-kicker"><span class="hud-kicker-alert">SPLIT</span><span data-i18n="perspectives.index">02 // TWO PERSPECTIVES</span></span>
+            <h2 class="scene-title" data-i18n="perspectives.title">ふたつの視点が、ひとつの世界を編む。</h2>
+            <p class="scene-lead" data-i18n="perspectives.lead"></p>
+          </div>
+
+          <div class="persp-split-wings">
+            <div id="perspective-card-sota" class="hud-panel persp-wing">
+              <div class="hud-kicker" data-i18n="perspectives.sota.tag">PERSPECTIVE 01 — SOTA</div>
+              <div class="mono" style="font-size:10px; color:var(--ink-muted); margin-top:4px;" data-i18n="perspectives.sota.role"></div>
+              <h3 class="persp-wing-title" data-i18n="perspectives.sota.title"></h3>
+              <p class="persp-wing-desc" data-i18n="perspectives.sota.desc"></p>
+              <div id="persp-readout-left" class="mono" style="font-size:10px; color:var(--accent); margin-top:12px;">SOLID / SOTA : 50%</div>
+            </div>
+
+            <div id="perspective-card-machi" class="hud-panel persp-wing persp-wing--right">
+              <div class="hud-kicker" style="justify-content:flex-end;" data-i18n="perspectives.machi.tag">PERSPECTIVE 02 — MACHI</div>
+              <div class="mono" style="font-size:10px; color:var(--ink-muted); margin-top:4px;" data-i18n="perspectives.machi.role"></div>
+              <h3 class="persp-wing-title" data-i18n="perspectives.machi.title"></h3>
+              <p class="persp-wing-desc" data-i18n="perspectives.machi.desc"></p>
+              <div id="persp-readout-right" class="mono" style="font-size:10px; color:var(--alert); margin-top:12px;">LINE / MACHI : 50%</div>
+            </div>
+          </div>
+
+          <div class="hud-panel persp-dock-controls">
+            <div class="preset-group">
+              <button type="button" class="preset-btn" data-persp-preset="0" data-i18n="perspectives.controls.solid">01 SOLID / SOTA</button>
+              <button type="button" class="preset-btn is-active" data-persp-preset="0.5" data-i18n="perspectives.controls.synthesis">00 SYNTHESIS</button>
+              <button type="button" class="preset-btn" data-persp-preset="1" data-i18n="perspectives.controls.line">02 LINE / MACHI</button>
+            </div>
+            <input id="persp-slider" class="blend-slider" type="range" min="0" max="100" value="50" aria-label="Perspective Split Ratio">
+          </div>
+        </section>
+
+        <!-- SCENE 03 | WORLDVIEW FRAGMENTS (Scroll-Linked Horizontal Rail) -->
+        <section id="scene-2" class="scene scene-fragments" data-scene="2">
+          <div class="fragments-top">
+            <div>
+              <span class="hud-kicker"><span class="hud-kicker-alert">ARRAY</span><span data-i18n="works.index">03 // WORLDVIEW FRAGMENTS</span></span>
+              <h2 class="scene-title" data-i18n="works.title">世界の断片としての作品群</h2>
+            </div>
+            <div id="works-category-filters" class="fragments-filters"></div>
+          </div>
+
+          <div id="h-rail-viewport" class="h-rail-viewport">
+            <div id="h-rail-track" class="h-rail-track"></div>
+          </div>
+
+          <div class="fragments-foot-bar">
+            <span data-i18n="works.lead"></span>
+            <span id="rail-scroll-readout" class="mono">HORIZONTAL SCAN: 00%</span>
+          </div>
+        </section>
+
+        <!-- SCENE 04 | INSIDE ISSHI — IDENTITY & MAKING -->
+        <section id="scene-3" class="scene scene-identity" data-scene="3">
+          <div style="max-width:1040px; width:100%; margin:0 auto 14px;">
+            <span class="hud-kicker"><span class="hud-kicker-alert">CORE</span><span data-i18n="identity.index">04 // INSIDE ISSHI — IDENTITY &amp; MAKING</span></span>
+            <h2 class="scene-title" style="margin-bottom:4px;" data-i18n="identity.title">逸至をつくる思想と設計記録</h2>
+          </div>
+
+          <div class="hud-panel identity-shell">
+            <div id="identity-tabs" class="identity-tabs" role="tablist"></div>
+            <div id="identity-panel" class="identity-panel" role="tabpanel"></div>
+          </div>
+        </section>
+
+        <!-- SCENE 05 | STANDBY UNIT (RISING SILHOUETTE) & TACTICAL LOG -->
+        <section id="scene-4" class="scene scene-standby" data-scene="4">
+          <div class="standby-spatial-grid">
+            <div class="hud-panel standby-info-card">
+              <span class="hud-kicker"><span class="hud-kicker-alert">STANDBY</span><span data-i18n="standby.unitCode">UNIT // 00</span></span>
+              <h2 class="scene-title" style="font-size:22px;" data-i18n="standby.unitTitle">シルエットが告げる、次の起動</h2>
+              <p class="persp-wing-desc" data-i18n="standby.unitDesc"></p>
+              <div id="unit-status-text" class="mono" style="font-size:10px; color:var(--accent); padding-top:8px; border-top:1px solid var(--hairline);" data-i18n="standby.unitStatusIdle">STATUS: STANDBY</div>
+            </div>
+
+            <div id="unit-panel" class="standby-silhouette-pillar">
+              <div class="silhouette-reticle-ring" aria-hidden="true"></div>
+              <div class="silhouette-scan-beam" aria-hidden="true"></div>
+              <div class="silhouette-target-pin" aria-hidden="true"></div>
+              <div id="unit-silhouette-wrap" class="unit-silhouette-wrap">
+                <div id="unit-silhouette-mask" class="unit-silhouette-mask" role="img" aria-label="ISSHI Studio Character Silhouette"></div>
+              </div>
+            </div>
+
+            <div class="hud-panel standby-log-card">
+              <div style="display:flex; flex-direction:column; gap:4px; padding-bottom:10px; border-bottom:1px solid var(--hairline); margin-bottom:4px;">
+                <span class="mono" style="font-size:11px; color:var(--accent);" data-i18n="standby.logTitle">STUDIO LOG</span>
+                <span class="mono" style="font-size:9.5px; color:var(--ink-muted);" data-i18n="standby.logNote"></span>
+              </div>
+              <div id="studio-log-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 06 | QUIET TRANSMISSION & FOOTER -->
+        <section id="scene-5" class="scene scene-comms" data-scene="5">
+          <div class="comms-core">
+            <span class="hud-kicker"><span class="hud-kicker-alert">LINK</span><span data-i18n="contact.index">06 // TRANSMISSION TERMINAL</span></span>
+            <h2 class="scene-title" style="font-size:clamp(26px, 3vw, 42px);" data-i18n="contact.title">新しい構造の対話を、ここから。</h2>
+            <p class="scene-lead" data-i18n="contact.lead"></p>
+
+            <div class="comms-actions">
+              <button id="open-contact-modal-btn" type="button" class="comms-btn" data-i18n="contact.openFormBtn">OPEN TRANSMISSION FORM</button>
+              <a href="mailto:isshi.studio@gmail.com" class="comms-link">isshi.studio@gmail.com</a>
+              <a href="https://x.com/Isshistudio" target="_blank" rel="noopener noreferrer" class="comms-link">X / @Isshistudio ↗</a>
+            </div>
+
+            <div id="footer-logo-stamp" class="footer-stamp" aria-label="ISSHI STUDIO Official Stamp"></div>
+            <div class="mono" style="font-size:10px; color:var(--ink-muted);" data-i18n="footer.rights">© 2026 ISSHI STUDIO.</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Work Detail Modal -->
+  <div id="work-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-visual-col">
+        <canvas id="modal-work-canvas"></canvas>
+      </div>
+      <div class="modal-content-col">
+        <div>
+          <div class="modal-top">
+            <span id="modal-work-num" class="mono" style="font-size:11px; color:var(--alert);">ARCHIVE // 01</span>
+            <button id="modal-close-btn" type="button" class="modal-close-btn">CLOSE</button>
+          </div>
+          <h3 id="modal-work-title" style="font-family:var(--font-display); font-size:22px; font-weight:500; margin:18px 0 10px;"></h3>
+          <p id="modal-work-concept" style="font-size:13.5px; line-height:1.8; color:var(--ink-secondary); margin:0;"></p>
+        </div>
+        <div class="modal-specs">
+          <div class="modal-spec-row"><span id="modal-spec-creator-label">CREATOR</span><span id="modal-spec-creator"></span></div>
+          <div class="modal-spec-row"><span id="modal-spec-cat-label">CATEGORY</span><span id="modal-spec-cat"></span></div>
+          <div class="modal-spec-row"><span id="modal-spec-year-label">YEAR</span><span id="modal-spec-year"></span></div>
+          <div class="modal-spec-row"><span id="modal-spec-method-label">METHOD</span><span id="modal-spec-method"></span></div>
+          <div class="modal-spec-row"><span id="modal-spec-note-label">NOTE</span><span id="modal-spec-note" style="text-align:right; max-width:65%;"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transmission Inquiry Modal -->
+  <div id="contact-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sheet--narrow">
+      <div class="modal-content-col">
+        <div class="modal-top">
+          <span class="mono" style="font-size:11px; color:var(--accent);" data-i18n="contact.index">06 // TRANSMISSION TERMINAL</span>
+          <button id="contact-modal-close" type="button" class="modal-close-btn" data-i18n="works.modalClose">CLOSE</button>
+        </div>
+        <form id="contact-form" class="contact-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="contact-name" data-i18n="contact.form.nameLabel"></label>
+              <input id="contact-name" type="text" required>
+            </div>
+            <div class="field">
+              <label for="contact-email" data-i18n="contact.form.emailLabel"></label>
+              <input id="contact-email" type="email" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="contact-type" data-i18n="contact.form.typeLabel"></label>
+            <select id="contact-type"></select>
+          </div>
+          <div class="field">
+            <label for="contact-message" data-i18n="contact.form.msgLabel"></label>
+            <textarea id="contact-message" rows="4" required></textarea>
+          </div>
+          <button type="submit" class="comms-btn" style="align-self:flex-start;" data-i18n="contact.form.submit">TRANSMIT INQUIRY</button>
+          <div id="form-feedback" class="form-feedback" role="status">
+            <div class="mono" style="font-size:10.5px; color:var(--accent);" data-i18n="contact.form.sentTitle"></div>
+            <p style="margin:6px 0 0; font-size:12.5px;" data-i18n="contact.form.sentDesc"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Prototype Comparison Switcher -->
+  <aside class="proto-dock" aria-label="Prototype Comparison Controls">
+    <div class="dock-group">
+      <span class="dock-label" data-i18n="switcher.dirLabel">SYSTEM</span>
+      <button type="button" class="dock-btn is-active" data-set-theme="b" data-i18n="switcher.dirB">B : TACTICAL HUD</button>
+      <button type="button" class="dock-btn" data-set-theme="a" data-i18n="switcher.dirA">A : MINIMAL</button>
+    </div>
+
+    <span class="dock-divider" aria-hidden="true"></span>
+
+    <div id="dock-accent-group" class="dock-group dock-group--accent">
+      <span class="dock-label" data-i18n="switcher.accentLabel">PALETTE</span>
+      <button type="button" class="dock-btn is-active" data-set-accent="cyan-red"><span class="swatch swatch--cyan-red"></span>CYAN+RED</button>
+      <button type="button" class="dock-btn" data-set-accent="cyan"><span class="swatch swatch--cyan"></span>CYAN</button>
+      <button type="button" class="dock-btn" data-set-accent="red"><span class="swatch swatch--red"></span>RED</button>
+    </div>
+
+    <span class="dock-divider" aria-hidden="true"></span>
+
+    <div class="dock-group">
+      <span class="dock-label" data-i18n="switcher.langLabel">LANG</span>
+      <button type="button" class="dock-btn is-active" data-set-lang="jp">JP</button>
+      <button type="button" class="dock-btn" data-set-lang="en">EN</button>
+    </div>
+  </aside>
+
+  <script src="assets/silhouette-data.js"></script>
+  <script src="data.js"></script>
+  <script src="canvas-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
